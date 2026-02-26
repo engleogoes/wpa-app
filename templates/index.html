@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>New Processing Entry</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .navbar-custom {
+            background: linear-gradient(to right, black, #007bff);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark navbar-custom">
+    <div class="container-fluid">
+        <span class="navbar-brand">WPA - Processing Control</span>
+        <div>
+            <a href="/records" class="btn btn-light btn-sm">View Records</a>
+            <a href="/logout" class="btn btn-danger btn-sm">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5">
+<div class="card shadow p-4">
+
+<h4 class="mb-4">New Processing Entry</h4>
+
+<form action="/submit" method="POST" enctype="multipart/form-data">
+
+<div class="mb-3">
+    <label class="form-label">Business Name</label>
+    <input type="text" name="business_name" class="form-control" required>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">ID</label>
+    <input type="text" name="business_id" class="form-control" required>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Processing Date</label>
+    <input type="date"
+           name="processing_date"
+           class="form-control"
+           value="{{ today }}"
+           min="{{ today }}"
+           required>
+</div>
+
+<hr>
+
+<h5>Template Type Filter</h5>
+
+<div class="form-check">
+    <input class="form-check-input" type="checkbox" id="productsFilter">
+    <label class="form-check-label">Products</label>
+</div>
+
+<div class="form-check">
+    <input class="form-check-input" type="checkbox" id="servicesFilter">
+    <label class="form-check-label">Services</label>
+</div>
+
+<div class="mt-3 mb-3">
+    <label class="form-label">Template</label>
+    <select name="template" id="templateSelect" class="form-select" required>
+    </select>
+</div>
+
+<hr>
+
+<div class="form-check mb-2">
+    <input type="checkbox" class="form-check-input" id="editContentCheck" name="edit_content">
+    <label class="form-check-label">Edit Content</label>
+</div>
+
+<div id="editContentArea" style="display:none;">
+    <textarea name="edit_content_notes" class="form-control mb-2"
+              placeholder="Add notes, links, etc."></textarea>
+    <input type="file" name="edit_content_files" multiple class="form-control mb-3">
+</div>
+
+<div class="form-check mb-2">
+    <input type="checkbox" class="form-check-input" id="editProductsCheck" name="edit_products">
+    <label class="form-check-label">Edit Products / Services</label>
+</div>
+
+<div id="editProductsArea" style="display:none;">
+    <textarea name="edit_products_notes" class="form-control mb-2"
+              placeholder="Add notes, CSV reference, PDF, link, etc."></textarea>
+    <input type="file" name="edit_products_files" multiple class="form-control mb-3">
+</div>
+
+<button type="submit"
+        class="btn text-white"
+        style="background-color:#007bff;">
+        Submit Entry
+</button>
+
+</form>
+</div>
+</div>
+
+<script>
+const allTemplates = [
+"Booster-business","Booster-diner","Booster-events","Booster-members",
+"Booster-services","Booster-store",
+"Connect-business","Connect-members","Connect-services",
+"Connect-store","Connect-talks",
+"Horizon-business","Horizon-coach","Horizon-fashion",
+"Horizon-services","Horizon-store"
+];
+
+const productsOnly = ["Booster-store","Connect-store","Horizon-store"];
+const servicesOnly = ["Booster-services","Connect-services","Horizon-services"];
+const bothSelected = ["Booster-business","Connect-business","Horizon-business"];
+
+const select = document.getElementById("templateSelect");
+const productsCheck = document.getElementById("productsFilter");
+const servicesCheck = document.getElementById("servicesFilter");
+
+function populateTemplates(list){
+    select.innerHTML = "";
+    list.forEach(item=>{
+        let option = document.createElement("option");
+        option.value = item;
+        option.text = item;
+        select.appendChild(option);
+    });
+}
+
+function updateTemplates(){
+    if(productsCheck.checked && servicesCheck.checked){
+        populateTemplates(bothSelected);
+    } else if(productsCheck.checked){
+        populateTemplates(productsOnly);
+    } else if(servicesCheck.checked){
+        populateTemplates(servicesOnly);
+    } else {
+        populateTemplates(allTemplates);
+    }
+}
+
+productsCheck.addEventListener("change", updateTemplates);
+servicesCheck.addEventListener("change", updateTemplates);
+
+updateTemplates();
+
+document.getElementById("editContentCheck")
+.addEventListener("change", function(){
+    document.getElementById("editContentArea").style.display =
+    this.checked ? "block" : "none";
+});
+
+document.getElementById("editProductsCheck")
+.addEventListener("change", function(){
+    document.getElementById("editProductsArea").style.display =
+    this.checked ? "block" : "none";
+});
+</script>
+
+</body>
+</html>

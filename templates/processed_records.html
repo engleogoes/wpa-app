@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}
+Processed Records
+{% endblock %}
+
+{% block content %}
+
+<div class="card shadow p-4">
+    <h4 class="mb-4">Processed Records</h4>
+    
+<!-- 🔽 DOWNLOAD PROCESSED DATABASE -->
+<div class="mb-3 text-end">
+    <a href="/download_processed"
+       class="btn btn-success btn-sm">
+       Download Processed Records
+    </a>
+</div>
+
+    <!-- SEARCH -->
+    <form method="GET" action="/processed_records" class="mb-3">
+        <div class="input-group">
+            <input type="text" name="search" class="form-control" 
+                   placeholder="Search by Business Name, Business ID, Processing Date, Template or Priority" value="{{ search if search else '' }}">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-search"></i> Search
+            </button>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Business Name</th>
+                    <th>Business ID</th>
+                    <th>Processing Date</th>
+                    <th>Template</th>
+                    <th>Priority</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data %}
+                <tr>
+                    <td>{{ row[0] }}</td>
+                    <td>{{ row[1] }}</td>
+                    <td>{{ row[2] }}</td>
+                    <td>{{ row[3] }}</td>
+                    <td>{{ row[5] }}</td>
+                    <td>
+                        {% if row[6] == 'High' %}
+                            <span class="badge bg-danger">High</span>
+                        {% elif row[6] == 'Medium' %}
+                            <span class="badge bg-warning text-dark">Medium</span>
+                        {% elif row[6] == 'Low' %}
+                            <span class="badge bg-success">Low</span>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>
+                      <!--  <a href="/details/{{ row[0] }}" class="btn btn-sm btn-info">
+                            <i class="bi bi-eye"></i> Show More
+                        </a>-->
+
+                    <!-- SHOW MORE -->
+                    <a href="/details/{{ row[0] }}"
+                        target="_blank"
+                        class="btn btn-sm btn-primary">
+                        Show More
+                    </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if not data %}
+        <div class="alert alert-info mt-3">
+            No processed records found.
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

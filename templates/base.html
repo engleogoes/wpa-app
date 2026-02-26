@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{% block title %}WPA{% endblock %}</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* ===== DASHBOARD LAYOUT ===== */
+.dashboard {
+    display: flex;
+    width: 100%;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+    width: 240px;
+    background: linear-gradient(to bottom, black, #007bff);
+    color: white;
+    padding: 25px 0px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar h4 {
+    font-weight: 600;
+    margin-bottom: 40px;
+    text-align: center;
+}
+
+/* ===== SIDEBAR ITEM VERTICAL ===== */
+.sidebar-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px 10px;
+    margin-bottom: 0px;
+    text-decoration: none;
+    color: white;
+    border-radius: 0px;
+    transition: all 0.2s ease-in-out;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-item:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.sidebar-item.active {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.sidebar-icon-large {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+}
+
+.sidebar-item span {
+    font-size: 18px;
+    font-weight: 500;
+    text-align: center;
+}
+
+/* ===== LOGOUT (ESTILO ORIGINAL RESTAURADO) ===== */
+.sidebar a.logout {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    text-decoration: none;
+    color: white;
+    border-radius: 8px;
+    background-color: rgba(255, 0, 0, 0.15);
+    transition: all 0.2s ease-in-out;
+}
+
+.sidebar a.logout:hover {
+    background-color: rgba(255, 0, 0, 0.3);
+}
+
+/* ===== MAIN CONTENT ===== */
+.main-content {
+    flex: 1;
+    padding: 40px;
+    background-color: #f8faf8;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 80px;
+        padding: 20px 10px;
+    }
+
+    .sidebar h4 {
+        display: none;
+    }
+
+    .sidebar-item span {
+        display: none;
+    }
+
+    .sidebar-item {
+        padding: 15px 5px;
+    }
+
+    .sidebar-icon-large {
+        width: 35px;
+        height: 35px;
+    }
+
+    .sidebar a.logout span {
+        display: none;
+    }
+
+    .sidebar a.logout {
+        justify-content: center;
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <nav class="sidebar">
+        <h4>WPA</h4>
+
+        <!-- NEW ENTRY -->
+        <a href="/" class="sidebar-item {% if request.path == '/' %}active{% endif %}">
+            <img src="{{ url_for('static', filename='images/new_entry.png') }}" 
+                 alt="New Entry"
+                 class="sidebar-icon-large">
+            <span>New Entry</span>
+        </a>
+
+        <!-- PROCESSING -->
+        <a href="/records" class="sidebar-item {% if request.path.startswith('/records') %}active{% endif %}">
+            <img src="{{ url_for('static', filename='images/processing.png') }}" 
+                 alt="Processing"
+                 class="sidebar-icon-large">
+            <span>Processing</span>
+        </a>
+
+        <!-- PROCESSED -->
+        <a href="/processed_records" class="sidebar-item {% if request.path.startswith('/processed_records') %}active{% endif %}">
+            <img src="{{ url_for('static', filename='images/processed.png') }}" 
+                 alt="Processed"
+                 class="sidebar-icon-large">
+            <span>Processed</span>
+        </a>
+
+        <!-- LOGOUT -->
+        <a href="/logout" class="logout">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Logout</span>
+        </a>
+
+    </nav>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+</div>
+
+</body>
+</html>

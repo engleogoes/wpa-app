@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block title %}
+{% if record %}Edit Processing Entry{% else %}New Processing Entry{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<link href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css" rel="stylesheet">
+
+<div class="card shadow p-4">
+<h4 class="mb-4">
+{% if record %}Edit Processing Entry{% else %}New Processing Entry{% endif %}
+</h4>
+
+<form action="{% if record %}/edit/{{ record[0] }}{% else %}/submit{% endif %}" 
+method="POST" enctype="multipart/form-data">
+
+<!-- BUSINESS -->
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Business Name</label>
+        <input type="text" name="business_name" class="form-control"
+        value="{{ record[1] if record else '' }}" required>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Business ID</label>
+        <input type="text" name="business_id" class="form-control"
+        value="{{ record[2] if record else '' }}" required>
+    </div>
+</div>
+
+<hr>
+
+<!-- TEMPLATE + DATE + PRIORITY -->
+<div class="row align-items-end">
+    <div class="col-md-4">
+        <label class="form-label">Processing Date</label>
+    </div>
+
+    <div class="col-md-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <label class="form-label mb-0">Template</label>
+
+            <div class="d-flex gap-3">
+                <div class="form-check m-0">
+                    <input class="form-check-input" type="checkbox" id="productsFilter">
+                    <label class="form-check-label">Products</label>
+                </div>
+                <div class="form-check m-0">
+                    <input class="form-check-input" type="checkbox" id="servicesFilter">
+                    <label class="form-check-label">Services</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label">Priority</label>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <input type="date" name="processing_date" class="form-control"
+        value="{{ record[3] if record else today }}" required>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <select name="template" id="templateSelect" class="form-select" required>
+            <option value="">Select Template</option>
+
+            {% set selected = record[5] if record else '' %}
+
+            {% for t in [
+            "Booster-business","Booster-diner","Booster-events","Booster-members",
+            "Booster-services","Booster-store",
+            "Connect-business","Connect-members","Connect-services","Connect-store","Connect-talks",
+            "Horizon-business","Horizon-coach","Horizon-fashion","Horizon-services","Horizon-store"
+            ] %}
+            <option value="{{ t }}" {% if t == selected %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- PRIORITY DROPDOWN -->
+    <div class="col-md-4 mb-3">
+        <select name="priority" class="form-select" required>
+            {% set selected_priority = record[6] if record else '' %}
+            <option value="">Select Priority</option>
+            <option value="High" {% if selected_priority == "High" %}selected{% endif %}>High</option>
+            <option value="Medium" {% if selected_priority == "Medium" %}selected{% endif %}>Medium</option>
+            <option value="Low" {% if selected_priority == "Low" %}selected{% endif %}>Low</option>
+        </select>
+    </div>
+</div>
+
+<hr>
+
+<!-- EDIT CONTENT -->
+<div class="form-check mb-2">
+<input class="form-check-input" type="checkbox" name="edit_content"
+id="editContentCheck"
+{% if record and record[7] == 1 %}checked{% endif %}>
+<label class="form-check-label">Edit Content</label>
+</div>
+
+<div id="editContentSection" style="display:none;">
+<div class="mb-3">
+    <div id="editorContent" style="height:200px;">
+        {{ record[8]|safe if record else '' }}
+    </div>
+    <input type="hidden" name="edit_content_notes" id="hiddenContent">
+</div>
+
+<div class="mb-3">
+<label class="form-label">Attach Files</label>
+<input type="file" name="edit_content_files" class="form-control" multiple>
+</div>
+
+{% if record and record[9] %}
+<div class="mb-3">
+<label class="form-label">Existing Files</label>
+<ul>
+{% for file in record[9].split(',') %}
+<li>
+<a href="/download/{{ file }}">{{ file }}</a>
+<a href="/delete_file/{{ record[0] }}/edit_content/{{ file }}"
+class="btn btn-sm btn-danger"
+onclick="return confirm('Delete this file?')">
+Delete
+</a>
+</li>
+{% endfor %}
+</ul>
+</div>
+{% endif %}
+</div>
+
+<hr>
+
+<!-- EDIT PRODUCTS -->
+<div class="form-check mb-2">
+<input class="form-check-input" type="checkbox" name="edit_products"
+id="editProductsCheck"
+{% if record and record[10] == 1 %}checked{% endif %}>
+<label class="form-check-label">Edit Products / Services</label>
+</div>
+
+<div id="editProductsSection" style="display:none;">
+<div class="mb-3">
+    <div id="editorProducts" style="height:200px;">
+        {{ record[11]|safe if record else '' }}
+    </div>
+    <input type="hidden" name="edit_products_notes" id="hiddenProducts">
+</div>
+
+<div class="mb-3">
+<label class="form-label">Attach Files</label>
+<input type="file" name="edit_products_files" class="form-control" multiple>
+</div>
+
+{% if record and record[12] %}
+<div class="mb-3">
+<label class="form-label">Existing Files</label>
+<ul>
+{% for file in record[12].split(',') %}
+<li>
+<a href="/download/{{ file }}">{{ file }}</a>
+<a href="/delete_file/{{ record[0] }}/edit_products/{{ file }}"
+class="btn btn-sm btn-danger"
+onclick="return confirm('Delete this file?')">
+Delete
+</a>
+</li>
+{% endfor %}
+</ul>
+</div>
+{% endif %}
+</div>
+
+<hr>
+
+<button type="submit" class="btn btn-primary">
+{% if record %}Update Record{% else %}Submit Entry{% endif %}
+</button>
+
+</form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+const editContentCheck = document.getElementById("editContentCheck");
+const editProductsCheck = document.getElementById("editProductsCheck");
+const editContentSection = document.getElementById("editContentSection");
+const editProductsSection = document.getElementById("editProductsSection");
+
+const productsFilter = document.getElementById("productsFilter");
+const servicesFilter = document.getElementById("servicesFilter");
+const templateSelect = document.getElementById("templateSelect");
+
+const quillContent = new Quill('#editorContent', {
+    theme: 'snow',
+    modules: {
+        toolbar: [
+            ['bold','italic','underline'],
+            [{'list':'ordered'},{'list':'bullet'}],
+            ['link'],
+            ['clean']
+        ]
+    }
+});
+
+const quillProducts = new Quill('#editorProducts', {
+    theme: 'snow',
+    modules: {
+        toolbar: [
+            ['bold','italic','underline'],
+            [{'list':'ordered'},{'list':'bullet'}],
+            ['link'],
+            ['clean']
+        ]
+    }
+});
+
+function toggleSections(){
+editContentSection.style.display = editContentCheck.checked ? "block" : "none";
+editProductsSection.style.display = editProductsCheck.checked ? "block" : "none";
+}
+
+function filterTemplates(){
+let selectedProducts = productsFilter.checked;
+let selectedServices = servicesFilter.checked;
+let options = templateSelect.querySelectorAll("option");
+
+options.forEach(option => {
+
+if(option.value === ""){
+option.style.display = "block";
+return;
+}
+
+if(!selectedProducts && !selectedServices){
+option.style.display = "block";
+return;
+}
+
+if(selectedProducts && selectedServices){
+option.style.display = option.value.includes("business") ? "block" : "none";
+return;
+}
+
+if(selectedProducts){
+option.style.display = option.value.includes("store") ? "block" : "none";
+return;
+}
+
+if(selectedServices){
+option.style.display = option.value.includes("services") ? "block" : "none";
+return;
+}
+
+});
+}
+
+document.querySelector("form").addEventListener("submit", function(){
+document.getElementById("hiddenContent").value = quillContent.root.innerHTML;
+document.getElementById("hiddenProducts").value = quillProducts.root.innerHTML;
+});
+
+toggleSections();
+filterTemplates();
+
+editContentCheck.addEventListener("change", toggleSections);
+editProductsCheck.addEventListener("change", toggleSections);
+productsFilter.addEventListener("change", filterTemplates);
+servicesFilter.addEventListener("change", filterTemplates);
+
+});
+</script>
+
+{% endblock %}

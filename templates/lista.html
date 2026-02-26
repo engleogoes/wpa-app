@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Processing Records{% endblock %}
+
+{% block content %}
+
+<div class="card shadow p-4">
+
+<h4 class="mb-4">Processing Records</h4>
+
+<!-- 🔽 DOWNLOAD PROCESSED DATABASE
+<div class="mb-3 text-end">
+    <a href="/download_processed"
+       class="btn btn-success btn-sm">
+       Download Processed Records
+    </a>
+</div>-->
+
+<!-- 🔎 Search Filter -->
+<div class="mb-3">
+    <input type="text" id="searchInput" class="form-control"
+           placeholder="Search by Business Name, Business ID, Processing Date, Template or Priority">
+</div>
+
+<div class="table-responsive">
+<table class="table table-striped table-bordered" id="recordsTable">
+
+<thead class="table-light">
+<tr>
+    <!-- ID oculto -->
+    <th style="display:none;">ID</th>
+
+    <th>Business Name</th>
+    <th>Business ID</th>
+    <th>Processing Date</th>
+
+    <!-- Created At oculto -->
+    <th style="display:none;">Created At</th>
+
+    <th>Template</th>
+    <th>Priority</th>
+    <th>Actions</th>
+</tr>
+</thead>
+
+<tbody>
+{% for row in data %}
+<tr>
+
+    <!-- ID oculto -->
+    <td style="display:none;">{{ row[0] }}</td>
+
+    <td>{{ row[1] }}</td>
+    <td>{{ row[2] }}</td>
+    <td>{{ row[3] }}</td>
+
+    <!-- Created At oculto -->
+    <td style="display:none;">{{ row[4] }}</td>
+
+    <td>{{ row[5] }}</td>
+
+    <!-- PRIORITY -->
+    <td>{{ row[6] }}</td>
+
+    <td>
+
+        <!-- SHOW MORE -->
+        <a href="/details/{{ row[0] }}"
+           target="_blank"
+           class="btn btn-sm btn-primary">
+           Show More
+        </a>
+
+        <!-- EDIT -->
+        <a href="/edit/{{ row[0] }}"
+           class="btn btn-sm btn-warning">
+           Edit
+        </a>
+
+        <!-- DELETE -->
+        <a href="/delete/{{ row[0] }}"
+           class="btn btn-sm btn-danger"
+           onclick="return confirm('Are you sure you want to delete this record?')">
+           Delete
+        </a>
+
+        <!-- ✅ DONE -->
+        <a href="/done/{{ row[0] }}"
+           class="btn btn-sm btn-secondary"
+           onclick="return confirm('Mark this record as Done? This will move it to processed records.')">
+           Done
+        </a>
+
+    </td>
+</tr>
+{% endfor %}
+</tbody>
+
+</table>
+</div>
+
+</div>
+
+<script>
+// 🔎 Search filter
+document.getElementById("searchInput").addEventListener("keyup", function() {
+    let filter = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#recordsTable tbody tr");
+
+    rows.forEach(row => {
+        let text = row.innerText.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+    });
+});
+</script>
+
+{% endblock %}

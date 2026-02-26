@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Record Details{% endblock %}
+
+{% block content %}
+
+<div class="card shadow p-4">
+<h4 class="mb-4">Record Details</h4>
+
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text);
+}
+</script>
+
+<style>
+.field-block {
+    margin-bottom: 25px;
+}
+
+.field-label {
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.field-value {
+    background: #f8f9fa;
+    padding: 10px 12px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.copy-icon {
+    cursor: pointer;
+    color: #6c757d;
+}
+
+.copy-icon:hover {
+    color: #000;
+}
+</style>
+
+<!-- ROW 1 -->
+<div class="row">
+    <div class="col-md-6 field-block">
+        <div class="field-label">Business Name:</div>
+        <div class="field-value">
+            {{ record[1] }}
+            <i class="bi bi-clipboard copy-icon"
+               onclick="copyToClipboard(`{{ record[1] }}`)"></i>
+        </div>
+    </div>
+
+    <div class="col-md-6 field-block">
+        <div class="field-label">Business ID:</div>
+        <div class="field-value">
+            {{ record[2] }}
+            <i class="bi bi-clipboard copy-icon"
+               onclick="copyToClipboard(`{{ record[2] }}`)"></i>
+        </div>
+    </div>
+</div>
+
+<!-- ROW 2 -->
+<div class="row">
+    <div class="col-md-4 field-block">
+        <div class="field-label">Processing Date:</div>
+        <div class="field-value">
+            {{ record[3] }}
+            <i class="bi bi-clipboard copy-icon"
+               onclick="copyToClipboard(`{{ record[3] }}`)"></i>
+        </div>
+    </div>
+
+    <div class="col-md-4 field-block">
+        <div class="field-label">Created At:</div>
+        <div class="field-value">
+            {{ record[4] }}
+            <i class="bi bi-clipboard copy-icon"
+               onclick="copyToClipboard(`{{ record[4] }}`)"></i>
+        </div>
+    </div>
+
+    <div class="col-md-4 field-block">
+        <div class="field-label">Priority:</div>
+        <div class="field-value">
+            {{ record[6] }}
+            <i class="bi bi-clipboard copy-icon"
+               onclick="copyToClipboard(`{{ record[6] }}`)"></i>
+        </div>
+    </div>
+</div>
+
+<!-- ROW 3 -->
+<div class="row">
+    <div class="col-md-6 field-block">
+        <div class="field-label">Template:</div>
+        <div class="field-value">
+            {{ record[5] }}
+            <i class="bi bi-clipboard copy-icon"
+               onclick="copyToClipboard(`{{ record[5] }}`)"></i>
+        </div>
+    </div>
+</div>
+
+<hr>
+
+<!-- ROW 4 - EDIT CONTENT -->
+{% if record[7] == 1 %}
+
+<h5 class="mt-4">Edit Content</h5>
+
+<div class="field-block">
+    <div class="field-value">
+        <div style="flex:1;">
+            {{ record[8] | safe }}
+        </div>
+        <i class="bi bi-clipboard copy-icon"
+           onclick="copyToClipboard(`{{ record[8]|striptags }}`)"></i>
+    </div>
+</div>
+
+{% if record[9] %}
+<h6>Files:</h6>
+<ul>
+{% for file in record[9].split(',') %}
+<li>
+    <a href="/download/{{ file }}">{{ file }}</a>
+</li>
+{% endfor %}
+</ul>
+{% endif %}
+
+<hr>
+{% endif %}
+
+<!-- ROW 5 - EDIT PRODUCTS -->
+{% if record[10] == 1 %}
+
+<h5 class="mt-4">Edit Products / Services</h5>
+
+<div class="field-block">
+    <div class="field-value">
+        <div style="flex:1;">
+            {{ record[11] | safe }}
+        </div>
+        <i class="bi bi-clipboard copy-icon"
+           onclick="copyToClipboard(`{{ record[11]|striptags }}`)"></i>
+    </div>
+</div>
+
+{% if record[12] %}
+<h6>Files:</h6>
+<ul>
+{% for file in record[12].split(',') %}
+<li>
+    <a href="/download/{{ file }}">{{ file }}</a>
+</li>
+{% endfor %}
+</ul>
+{% endif %}
+
+{% endif %}
+
+</div>
+
+{% endblock %}
